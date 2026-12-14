@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RankUp | DSA Leaderboard</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#182033}
+    .wrap{max-width:900px;margin:42px auto;padding:0 18px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+    h1{margin:0;font-size:30px}.tag{color:#68738a}
+    .panel{background:white;border-radius:16px;padding:23px;margin-bottom:18px;box-shadow:0 5px 22px #1d2b4410}
+    form.add{display:grid;grid-template-columns:1fr 140px auto;gap:10px}
+    input,button{padding:11px;border-radius:9px;border:1px solid #d9deea;font-size:14px}
+    button{background:#4658dc;color:white;border:0;cursor:pointer;font-weight:bold}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #edf0f5}
+    th{color:#788198;font-size:12px;text-transform:uppercase}
+    .rank{font-weight:bold;color:#4658dc;width:65px}.points{font-weight:bold}
+    .actions{display:flex;gap:7px;align-items:center}.actions input{width:90px}
+    .delete{background:#fff0f0;color:#c43b48;padding:9px}
+    .update{padding:9px}.empty{text-align:center;color:#7b8497;padding:26px}
+    .note{font-size:13px;color:#68738a;line-height:1.5}
+    @media(max-width:650px){form.add{grid-template-columns:1fr}.wrap{margin:24px auto}.panel{overflow-x:auto}table{min-width:600px}header{display:block}.tag{margin-top:8px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🏆 RankUp</h1><div class="tag">Top 10 player leaderboard</div></header>
+  <section class="panel">
+    <h2>Add a player</h2>
+    <form class="add" action="/players" method="post">
+      <input name="name" placeholder="Player name" maxlength="60" required>
+      <input name="points" type="number" min="0" placeholder="Points" required>
+      <button type="submit">Add player</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Leaderboard</h2>
+    <p class="note">Players are ranked using a Java PriorityQueue (max-heap). Update a score to see the ranking change automatically.</p>
+    <table>
+      <thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Update score</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr th:each="player, stat : ${players}">
+          <td class="rank" th:text="${stat.count}"></td>
+          <td th:text="${player.name}"></td>
+          <td class="points" th:text="${player.points}"></td>
+          <td>
+            <form class="actions" th:action="@{/players/{id}/update(id=${player.id})}" method="post">
+              <input name="points" type="number" min="0" th:value="${player.points}" required>
+              <button class="update" type="submit">Save</button>
+            </form>
+          </td>
+          <td>
+            <form th:action="@{/players/{id}/delete(id=${player.id})}" method="post">
+              <button class="delete" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(players)}"><td colspan="5" class="empty">No players yet. Add the first one above.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>
